@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Competitive Intelligence</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0C0C12;
+      color: #E0E0F0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      padding: 40px 24px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    h1 span { color: #5368EE; }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 680px;
+      margin-bottom: 40px;
+    }
+
+    .inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      background: #14141F;
+      border: 1px solid #2A2A3E;
+      border-radius: 8px;
+      color: #E0E0F0;
+      font-size: 0.875rem;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+
+    input[type="text"]:focus { border-color: #5368EE; }
+    input[type="text"]::placeholder { color: #555570; }
+
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 10px 22px;
+      transition: opacity 0.15s;
+    }
+
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary { background: #5368EE; color: #fff; }
+    .btn-primary:hover:not(:disabled) { opacity: 0.85; }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid #2A2A3E;
+      color: #9090B0;
+    }
+    .btn-ghost:hover:not(:disabled) { border-color: #5368EE; color: #5368EE; }
+
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: #14141F;
+      border: 1px solid #1E1E30;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .badge-cached {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: #1A1A2E;
+      color: #5368EE;
+      border: 1px solid #2A2A50;
+      border-radius: 4px;
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+
+    .timestamp {
+      font-size: 0.72rem;
+      color: #44445A;
+    }
+
+    .result-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 12px;
+      border-top: 1px solid #1E1E30;
+    }
+
+    .result-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #C0C0E0;
+      text-decoration: none;
+    }
+
+    .result-title:hover { color: #5368EE; }
+
+    .result-snippet {
+      font-size: 0.78rem;
+      color: #606080;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .result-source {
+      font-size: 0.72rem;
+      color: #404058;
+    }
+
+    .error-card {
+      background: #1A0E0E;
+      border-color: #3A1A1A;
+    }
+
+    .error-message {
+      font-size: 0.82rem;
+      color: #E05050;
+    }
+
+    .skeleton {
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .skel-line {
+      background: #1E1E30;
+      border-radius: 4px;
+      height: 12px;
+      margin-bottom: 8px;
+    }
+
+    .skel-line.short { width: 60%; }
+    .skel-line.medium { width: 80%; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Competitive <span>Intelligence</span></h1>
+  </header>
+
+  <form id="searchForm">
+    <div class="inputs" id="inputsContainer">
+      <input type="text" placeholder="Competitor 1" />
+      <input type="text" placeholder="Competitor 2" />
+      <input type="text" placeholder="Competitor 3" />
+      <input type="text" placeholder="Competitor 4" />
+      <input type="text" placeholder="Competitor 5" />
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn-primary" id="searchBtn">Search</button>
+      <button type="button" class="btn-ghost" id="refreshBtn" disabled>Refresh All</button>
+    </div>
+  </form>
+
+  <div id="grid"></div>
+
+  <script>
+    const form = document.getElementById('searchForm');
+    const grid = document.getElementById('grid');
+    const searchBtn = document.getElementById('searchBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    let lastCompetitors = [];
+
+    function getCompetitors() {
+      return [...document.querySelectorAll('#inputsContainer input')]
+        .map(i => i.value.trim())
+        .filter(Boolean);
+    }
+
+    function renderSkeletons(names) {
+      grid.innerHTML = names.map(name => `
+        <div class="card skeleton">
+          <div class="card-header"><span class="card-title">${escapeHtml(name)}</span></div>
+          ${[1,2,3].map(() => `
+            <div class="result-item">
+              <div class="skel-line medium"></div>
+              <div class="skel-line"></div>
+              <div class="skel-line short"></div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    function renderResults(results) {
+      grid.innerHTML = results.map(r => {
+        if (!r.ok) {
+          return `
+            <div class="card error-card">
+              <div class="card-header"><span class="card-title">${escapeHtml(r.name)}</span></div>
+              <p class="error-message">Error: ${escapeHtml(r.error)}</p>
+            </div>
+          `;
+        }
+        const ts = new Date(r.fetchedAt).toLocaleTimeString();
+        return `
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">${escapeHtml(r.name)}</span>
+              ${r.cached ? '<span class="badge-cached">cached</span>' : ''}
+            </div>
+            <span class="timestamp">Fetched at ${ts}</span>
+            ${r.hits.length === 0 ? '<p class="result-snippet">No results found.</p>' : r.hits.map(h => `
+              <div class="result-item">
+                <a class="result-title" href="${escapeAttr(h.url)}" target="_blank" rel="noopener">${escapeHtml(h.title)}</a>
+                <p class="result-snippet">${escapeHtml(h.snippet)}</p>
+                <span class="result-source">${escapeHtml(h.source)}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function doSearch(competitors) {
+      searchBtn.disabled = true;
+      refreshBtn.disabled = true;
+      renderSkeletons(competitors);
+
+      try {
+        const res = await fetch('/api/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ competitors }),
+        });
+        const data = await res.json();
+        renderResults(data.results);
+        lastCompetitors = competitors;
+        refreshBtn.disabled = false;
+      } catch (err) {
+        grid.innerHTML = `<p style="color:#E05050">Network error: ${escapeHtml(err.message)}</p>`;
+      } finally {
+        searchBtn.disabled = false;
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const competitors = getCompetitors();
+      if (!competitors.length) return;
+      doSearch(competitors);
+    });
+
+    refreshBtn.addEventListener('click', async () => {
+      if (!lastCompetitors.length) return;
+      refreshBtn.disabled = true;
+      await fetch('/api/refresh', { method: 'POST' });
+      doSearch(lastCompetitors);
+    });
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      const s = String(str ?? '');
+      return s.startsWith('http://') || s.startsWith('https://') ? escapeHtml(s) : '#';
+    }
+  </script>
+</body>
+</html>
